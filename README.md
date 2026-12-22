@@ -1,1 +1,19 @@
-# Void
+# Void - Trend Radar
+
+![Void](cover.jpg)
+
+See what's trending and pick what to launch. Void tracks trends for e-commerce, Depop, YouTube automation, TikTok automation and Roblox game development.
+
+## Download
+
+**[Get Void for Windows](https://github.com/Chivogotit/Void/releases/latest)**
+
+1. Download **Void-Setup.exe** and open it.
+2. Windows may say the maker is unknown. Choose **More info**, then **Run anyway**.
+3. Press **Install**.
+
+Void checks for new trends when you open it and every 30 minutes after that. It also works offline with the last trends it found.
+
+A trend is a lead to test small, not a promise of income. Scores in Void are estimates, and every figure links to its source.
+
+Void Version 1, by Chivo
