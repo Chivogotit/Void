@@ -17,7 +17,7 @@ See what's trending and pick what to launch. Void is a map of space with a black
 2. Windows may say the maker is unknown. Choose **More info**, then **Run anyway**.
 3. Press **Install**.
 
-New trends are added through the day, and Void picks them up on its own. When there's a new version, Void tells you and updates itself with one button. If you see an update waiting the first time you open it, press **Update now** to get Version 2. It also works offline.
+New trends are added automatically, and Void picks them up on its own. When there's a new version, Void tells you and updates itself with one button. If you see an update waiting the first time you open it, press **Update now** to get Version 2. It also works offline.
 
 A trend is a lead to test small, not a promise of income. Scores in Void are estimates, and every figure links to its source. Nothing in Void is financial advice.
 

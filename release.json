@@ -2,12 +2,12 @@
  "version": "1.2.0",
  "download": "https://github.com/Chivogotit/Void/releases/latest",
  "pages": {
-  "v": "2.0.0",
+  "v": "2.1.0",
   "needs": "1.2.0",
-  "sha256": "541a3d87cf2ecbb9e13054460e5a9016e1838076568a2eae1158353c8531363f",
-  "size": 472817,
+  "sha256": "ed9c9a4634115a97f5f1c1059922ccdbe94778d4d090c2c03a9d0bd65751837f",
+  "size": 511841,
   "notes": [
-   "Four black holes to fly into, Facebook Marketplace, Bitcoin and trading, live trends and a new loading screen."
+   "Four black holes to explore, Marketplace, Bitcoin and trading, and over 320 trends with exact, dated figures."
   ]
  }
 }

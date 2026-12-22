@@ -12,8 +12,8 @@ import argparse, json, re, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANES, STAGES = ('shop', 'depop', 'youtube', 'tiktok', 'roblox', 'fb', 'trade'), ('Early', 'Rising', 'Peaking', 'Fading')
-KEEP, DAY, NOW = 40, 864e5, int(time.time() * 1000)
+LANES, STAGES = ('shop', 'depop', 'youtube', 'tiktok', 'roblox', 'fb', 'trade'), ('Early', 'Rising', 'Steady', 'Peaking', 'Fading')
+KEEP, DAY, NOW = 80, 864e5, int(time.time() * 1000)
 
 slug = lambda s: re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', str(s).lower()))[:80] or 'x'
 cut = lambda v, n: ' '.join(str(v if v is not None else '').split())[:n]
@@ -52,7 +52,7 @@ def clean(x, lane, t):
         f = x['f'] if isinstance(x.get('f'), list) and len(x['f']) == 4 else [x.get('cost'), x.get('hours'), 1 if x.get('face') else 0, x.get('crowd')]
         return {'name': cut(x['name'], 48), 'lane': lane, 'heat': num(x.get('heat'), 60, 20, 99), 'stage': x['stage'] if x.get('stage') in STAGES else 'Rising', 'metric': cut(x['metric'], 18), 'label': cut(x.get('label'), 110), 'what': cut(x.get('what'), 340),
                 'plays': {k: cut(v, 260) for k, v in (x.get('plays') or {}).items() if k in LANES and v}, 'first': cut(x.get('first'), 240), 'watch': cut(x.get('watch'), 240),
-                'f': [num(f[0], 50, 0, 99999), num(f[1], 6, 1, 80), 1 if f[2] else 0, num(f[3], 3, 1, 5)], 'src': {'t': cut(src.get('t'), 90), 'u': cut(src['u'], 600)}, 't': int(x.get('t') or t)}
+                'f': [num(f[0], 50, 0, 99999), num(f[1], 6, 1, 80), 1 if f[2] else 0, num(f[3], 3, 1, 5)], 'src': {'t': cut(src.get('t'), 90), 'u': cut(src['u'], 600)}, 't': int(x.get('t') or t), **({'c': int(x['c'])} if isinstance(x.get('c'), (int, float)) else {})}
     except (AttributeError, TypeError): return None
 
 
@@ -78,14 +78,14 @@ def main():
     for lane in LANES:
         was = old['radar'].get(lane, {}); mine = db.get(lane, {}); raw = scan.get(lane) or []
         tidy = lambda xs, t: [y for y in (clean(x, lane, t) for x in xs or []) if y]
-        fresh = [{**x, 't': NOW} for x in tidy(raw, NOW)]
+        fresh = [{**x, 't': NOW, 'c': NOW} for x in tidy(raw, NOW)]
         before = pour(tidy(was.get('signals'), was.get('at') or NOW), tidy(mine.get('signals'), mine.get('at') or NOW)); after = pour(fresh, before)
         new = [x['name'] for x in after if x['t'] == NOW and not any(same(x, y) for y in before)]
         radar[lane] = {'at': NOW if fresh else max(was.get('at') or 0, mine.get('at') or 0), 'signals': after, 'prev': {slug(x['name']): cool(x) for x in before} if fresh else (mine.get('prev') or was.get('prev') or {})}
         print(f"{lane}: {len(raw)} scanned, {len(raw) - len(fresh)} unusable, {len(new)} new, {len(after)} in the pot. New: {', '.join(new) or 'none'}")
     for k, v in {**old['radar'], **db}.items():
         if k.startswith('win-') and isinstance(v, dict): radar[k] = {'at': v.get('at'), 'list': v.get('list', [])}
-    if any(len(radar[l]['signals']) < 5 for l in LANES): sys.exit('A section came out nearly empty. Nothing was written.')
+    if any(len(radar[l]['signals']) < 5 and (scan.get(l) or len(old['radar'].get(l, {}).get('signals', [])) > 9) for l in LANES): sys.exit('A section came out nearly empty. Nothing was written.')
     rel = json.loads((ROOT / 'release.json').read_text())
     (ROOT / 'trends.json').write_text(json.dumps({'v': 1, 'made': NOW, **rel, 'radar': radar}, ensure_ascii=False, separators=(',', ':')))
     if a.out:
