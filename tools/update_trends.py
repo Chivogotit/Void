@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Merges a new scan into Void's public trends file.
+
+  python3 tools/update_trends.py --scan scan.json [--void db.txt] [--out outdir]
+
+scan.json: {"shop":[trend,...],"depop":[...],"youtube":[...],"tiktok":[...],"roblox":[...]}
+db.txt:    optional, Void's saved scans, one JSON object per line (id, data, version)
+outdir:    optional, gets one JSON document per section to write back into Void
+New trends join the pot. A trend that stops turning up cools by 2 heat a day and drops out after 10 days.
+"""
+import argparse, json, re, sys, time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LANES, STAGES = ('shop', 'depop', 'youtube', 'tiktok', 'roblox'), ('Early', 'Rising', 'Peaking', 'Fading')
+KEEP, DAY, NOW = 40, 864e5, int(time.time() * 1000)
+
+slug = lambda s: re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', str(s).lower()))[:80] or 'x'
+cut = lambda v, n: ' '.join(str(v if v is not None else '').split())[:n]
+STOP = {'and', 'the', 'a', 'for', 'of', 'in', 'to', 'at', 'with'}
+words = lambda s: {re.sub(r'(ing|able|ies|es|s)$', '', w) if len(w) > 3 else w for w in slug(s).split('-') if w not in STOP}
+
+
+def num(v, d, lo, hi):
+    try: return max(lo, min(hi, round(float(v))))
+    except (TypeError, ValueError): return d
+
+
+def edits(a, b):
+    p = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        c = [i]
+        for j, y in enumerate(b, 1): c.append(min(p[j] + 1, c[-1] + 1, p[j - 1] + (x != y)))
+        p = c
+    return p[-1]
+
+
+def same(a, b):
+    x, y = slug(a['name']), slug(b['name'])
+    if x == y: return True
+    if re.findall(r'\d+', x) == re.findall(r'\d+', y) and abs(len(x) - len(y)) <= 2 and min(len(x), len(y)) > 9 and edits(x, y) <= 2: return True
+    if a['metric'] == b['metric'] and a['label'] == b['label'] and a['src']['u'] == b['src']['u']: return True
+    p, q = words(a['name']), words(b['name']); k = len(p & q)
+    return len(p) > 1 and len(q) > 1 and k / (len(p) + len(q) - k) >= .66
+
+
+def clean(x, lane, t):
+    """Keeps only known fields, so nothing unexpected can reach people's apps. None means it can't be used."""
+    try:
+        src = x.get('src') or {}
+        if not (x.get('name') and x.get('metric') and re.match(r'https://[^\s]+$', str(src.get('u', '')))): return None
+        f = x['f'] if isinstance(x.get('f'), list) and len(x['f']) == 4 else [x.get('cost'), x.get('hours'), 1 if x.get('face') else 0, x.get('crowd')]
+        return {'name': cut(x['name'], 48), 'lane': lane, 'heat': num(x.get('heat'), 60, 20, 99), 'stage': x['stage'] if x.get('stage') in STAGES else 'Rising', 'metric': cut(x['metric'], 18), 'label': cut(x.get('label'), 110), 'what': cut(x.get('what'), 340),
+                'plays': {k: cut(v, 260) for k, v in (x.get('plays') or {}).items() if k in LANES and v}, 'first': cut(x.get('first'), 240), 'watch': cut(x.get('watch'), 240),
+                'f': [num(f[0], 50, 0, 99999), num(f[1], 6, 1, 80), 1 if f[2] else 0, num(f[3], 3, 1, 5)], 'src': {'t': cut(src.get('t'), 90), 'u': cut(src['u'], 600)}, 't': int(x.get('t') or t)}
+    except (AttributeError, TypeError): return None
+
+
+cool = lambda x: max(1, round(x['heat'] - max(0, (NOW - x['t']) / DAY - 1) * 2))
+
+
+def pour(*batches):
+    out = []
+    for x in sorted((x for b in batches for x in b), key=lambda x: -x['t']):
+        if NOW - x['t'] < 10 * DAY and not any(same(x, y) for y in out): out.append(x)
+    return sorted(out, key=lambda x: -cool(x))[:KEEP]
+
+
+def main():
+    a = argparse.ArgumentParser(); a.add_argument('--scan'); a.add_argument('--void'); a.add_argument('--out'); a = a.parse_args()
+    old = json.loads((ROOT / 'trends.json').read_text()); scan = json.loads(Path(a.scan).read_text()) if a.scan else {}; db, radar = {}, {}
+    if a.void:
+        for line in open(a.void, encoding='utf-8'):
+            i = line.find('{"')
+            try: d = json.loads(line[i:]) if i >= 0 else {}
+            except ValueError: continue
+            if d.get('id') and 'data' in d: db[d['id']] = d['data']
+    for lane in LANES:
+        was = old['radar'].get(lane, {}); mine = db.get(lane, {}); raw = scan.get(lane) or []
+        tidy = lambda xs, t: [y for y in (clean(x, lane, t) for x in xs or []) if y]
+        fresh = [{**x, 't': NOW} for x in tidy(raw, NOW)]
+        before = pour(tidy(was.get('signals'), was.get('at') or NOW), tidy(mine.get('signals'), mine.get('at') or NOW)); after = pour(fresh, before)
+        new = [x['name'] for x in after if x['t'] == NOW and not any(same(x, y) for y in before)]
+        radar[lane] = {'at': NOW if fresh else max(was.get('at') or 0, mine.get('at') or 0), 'signals': after, 'prev': {slug(x['name']): cool(x) for x in before} if fresh else (mine.get('prev') or was.get('prev') or {})}
+        print(f"{lane}: {len(raw)} scanned, {len(raw) - len(fresh)} unusable, {len(new)} new, {len(after)} in the pot. New: {', '.join(new) or 'none'}")
+    for k, v in {**old['radar'], **db}.items():
+        if k.startswith('win-') and isinstance(v, dict): radar[k] = {'at': v.get('at'), 'list': v.get('list', [])}
+    if any(len(radar[l]['signals']) < 5 for l in LANES): sys.exit('A section came out nearly empty. Nothing was written.')
+    rel = json.loads((ROOT / 'release.json').read_text())
+    (ROOT / 'trends.json').write_text(json.dumps({'v': 1, 'made': NOW, **rel, 'radar': radar}, ensure_ascii=False, separators=(',', ':')))
+    if a.out:
+        out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+        for lane in LANES: (out / f'{lane}.json').write_text(json.dumps(radar[lane], ensure_ascii=False, separators=(',', ':')))
+    print('Total in the pot:', sum(len(radar[l]['signals']) for l in LANES))
+
+
+main()
