@@ -8,7 +8,7 @@ See what's trending and pick what to launch. Void tracks trends for e-commerce, 
 
 **[Get Void for Windows](https://github.com/Chivogotit/Void/releases/latest)**
 
-1. Download **Void-Setup.exe** and open it.
+1. Download **Void-Setup.zip**, open it, and double-click **Void-Setup.exe**.
 2. Windows may say the maker is unknown. Choose **More info**, then **Run anyway**.
 3. Press **Install**.
 
