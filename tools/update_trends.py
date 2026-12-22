@@ -3,7 +3,7 @@
 
   python3 tools/update_trends.py --scan scan.json [--void db.txt] [--out outdir]
 
-scan.json: {"shop":[trend,...],"depop":[...],"youtube":[...],"tiktok":[...],"roblox":[...]}
+scan.json: {"shop":[trend,...],"depop":[...], ...}. Any of shop, depop, youtube, tiktok, roblox, fb, trade. Leave out the ones not scanned.
 db.txt:    optional, Void's saved scans, one JSON object per line (id, data, version)
 outdir:    optional, gets one JSON document per section to write back into Void
 New trends join the pot. A trend that stops turning up cools by 2 heat a day and drops out after 10 days.
@@ -12,7 +12,7 @@ import argparse, json, re, sys, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANES, STAGES = ('shop', 'depop', 'youtube', 'tiktok', 'roblox'), ('Early', 'Rising', 'Peaking', 'Fading')
+LANES, STAGES = ('shop', 'depop', 'youtube', 'tiktok', 'roblox', 'fb', 'trade'), ('Early', 'Rising', 'Peaking', 'Fading')
 KEEP, DAY, NOW = 40, 864e5, int(time.time() * 1000)
 
 slug = lambda s: re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', str(s).lower()))[:80] or 'x'

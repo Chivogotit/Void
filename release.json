@@ -2,12 +2,12 @@
  "version": "1.2.0",
  "download": "https://github.com/Chivogotit/Void/releases/latest",
  "pages": {
-  "v": "1.2.1",
+  "v": "2.0.0",
   "needs": "1.2.0",
-  "sha256": "f7afba3c18580768eb82a2dfd24135e0e46b8d370087b81d9198fa4a02da3d4d",
-  "size": 453057,
+  "sha256": "541a3d87cf2ecbb9e13054460e5a9016e1838076568a2eae1158353c8531363f",
+  "size": 472817,
   "notes": [
-   "Test of updating right inside Void. More is coming in Version 2."
+   "Four black holes to fly into, Facebook Marketplace, Bitcoin and trading, live trends and a new loading screen."
   ]
  }
 }
