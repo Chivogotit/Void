@@ -1,13 +1,14 @@
 {
- "version": "1.2.0",
- "download": "https://github.com/Chivogotit/Void/releases/latest",
- "pages": {
-  "v": "2.1.1",
-  "needs": "1.2.0",
-  "sha256": "c498e56239c38c990e9e6835ed0e9e006442e739fa900e29116a84bf22735972",
-  "size": 512038,
-  "notes": [
-   "The countdown to Version 3 is on, and new trends now land every hour."
-  ]
- }
+  "version": "1.2.0",
+  "download": "https://github.com/Chivogotit/Void/releases/latest",
+  "pages": {
+    "v": "2.2.0",
+    "needs": "1.2.0",
+    "sha256": "0a87c4b6d79acbd59d232defabb10546b46c977c259cf4708d10b604eef8956a",
+    "size": 534821,
+    "notes": [
+      "Steam joins Game development: 29 trends, real solo developers and a launch week calculator",
+      "Version 3 countdown has a supernova, a clock and a live price black hole"
+    ]
+  }
 }

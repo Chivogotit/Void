@@ -6,7 +6,7 @@ See what's trending and pick what to launch. Void is a map of space with a black
 
 - **Reselling and selling**: Shopify and e-commerce, Depop, Facebook Marketplace
 - **Content creation**: YouTube and TikTok
-- **Game development**: Roblox
+- **Game development**: Roblox and Steam
 - **Bitcoin and trading**: crypto and the markets, for learning only
 
 ## Download
