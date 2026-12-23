@@ -2,12 +2,12 @@
  "version": "1.2.0",
  "download": "https://github.com/Chivogotit/Void/releases/latest",
  "pages": {
-  "v": "2.1.0",
+  "v": "2.1.1",
   "needs": "1.2.0",
-  "sha256": "ed9c9a4634115a97f5f1c1059922ccdbe94778d4d090c2c03a9d0bd65751837f",
-  "size": 511841,
+  "sha256": "c498e56239c38c990e9e6835ed0e9e006442e739fa900e29116a84bf22735972",
+  "size": 512038,
   "notes": [
-   "Four black holes to explore, Marketplace, Bitcoin and trading, and over 320 trends with exact, dated figures."
+   "The countdown to Version 3 is on, and new trends now land every hour."
   ]
  }
 }
