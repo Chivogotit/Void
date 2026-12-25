@@ -2,13 +2,13 @@
   "version": "1.2.0",
   "download": "https://github.com/Chivogotit/Void/releases/latest",
   "pages": {
-    "v": "2.2.0",
+    "v": "3.0.0",
     "needs": "1.2.0",
-    "sha256": "0a87c4b6d79acbd59d232defabb10546b46c977c259cf4708d10b604eef8956a",
-    "size": 534821,
+    "sha256": "d940e335d633ffd9dbb797a4871c2608291b1c9dd2880966787cf94f1d567c7c",
+    "size": 729709,
     "notes": [
-      "Steam joins Game development: 29 trends, real solo developers and a launch week calculator",
-      "Version 3 countdown has a supernova, a clock and a live price black hole"
+      "All seven black holes rebuilt, a cleaner home and live TradingView charts",
+      "A time machine, a graph for every trend and 7-day missions"
     ]
   }
 }
